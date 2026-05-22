@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(OPENAI_API_KEY=test python3 *)",
+      "Bash(python3 *)",
+      "Bash(pkill -f \"python3 run.py\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(curl -s -o /dev/null -w \"UI: %{http_code}\" http://localhost:8000/)",
+      "Bash(curl -s -X POST http://localhost:8000/api/v1/analysis/upload -F 'photo=@/System/Library/Desktop Pictures/Sonoma.heic;type=image/jpeg' -F 'context=male, 28 years old, 100kg, 1m75')",
+      "Bash(ipconfig getifaddr *)",
+      "Bash(networksetup -listallhardwareports)"
+    ]
+  }
+}
