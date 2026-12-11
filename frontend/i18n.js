@@ -205,8 +205,47 @@ const TRANSLATIONS = {
   },
 };
 
-const BROWSER_LANGS = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
-const LANG = BROWSER_LANGS.some(l => l.toLowerCase().startsWith('fr')) ? 'fr' : 'en';
+const SUPPORTED_LANGS = ['fr', 'en'];
+const LANG_STORAGE_KEY = 'physiq.lang';
+// Time zones of French-speaking places: phones and in-app browsers (Instagram, TikTok)
+// often report English only, even for French users.
+const FRENCH_TIME_ZONES = [
+  'Europe/Paris', 'Europe/Brussels', 'Europe/Luxembourg', 'Europe/Monaco',
+  'Africa/Casablanca', 'Africa/Algiers', 'Africa/Tunis', 'Africa/Dakar', 'Africa/Abidjan',
+  'America/Montreal', 'America/Guadeloupe', 'America/Martinique', 'America/Cayenne',
+  'Indian/Reunion', 'Indian/Mayotte', 'Pacific/Noumea', 'Pacific/Tahiti',
+];
+
+function readStoredLang() {
+  try { return localStorage.getItem(LANG_STORAGE_KEY); } catch { return null; }
+}
+
+/** Language order: ?lang= in the URL, the visitor's own choice, browser languages, time zone. */
+function detectLang() {
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if (SUPPORTED_LANGS.includes(fromUrl)) {
+    try { localStorage.setItem(LANG_STORAGE_KEY, fromUrl); } catch {}
+    return fromUrl;
+  }
+  const stored = readStoredLang();
+  if (SUPPORTED_LANGS.includes(stored)) return stored;
+  const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
+  if (browserLangs.some(l => l.toLowerCase().startsWith('fr'))) return 'fr';
+  let timeZone = '';
+  try { timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
+  return FRENCH_TIME_ZONES.includes(timeZone) ? 'fr' : 'en';
+}
+
+const LANG = detectLang();
+
+/** Save the visitor's choice and reload the page in that language. */
+function setLang(lang) {
+  if (!SUPPORTED_LANGS.includes(lang) || lang === LANG) return;
+  try { localStorage.setItem(LANG_STORAGE_KEY, lang); } catch {}
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  location.replace(url.toString());
+}
 
 /** Translate a key, replacing {placeholders}. Falls back to English, then to `fallback` or the key. */
 function t(key, vars = {}, fallback) {

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#111114"/>
+<circle cx="500" cy="500" r="330" fill="none" stroke="#2a2a30" stroke-width="56"/>
+<path d="M500.0 170.0 A330 330 0 0 1 828.2 534.5" fill="none" stroke="#ef6b6b" stroke-width="56" stroke-linecap="round"/>
+<path d="M785.8 665.0 A330 330 0 0 1 365.8 801.5" fill="none" stroke="#f3a33b" stroke-width="56" stroke-linecap="round"/>
+<path d="M254.8 720.8 A330 330 0 0 1 214.2 335.0" fill="none" stroke="#4a8fe7" stroke-width="56" stroke-linecap="round"/>
+<path transform="translate(-22 0)" d="M392 300 h150 a118 118 0 0 1 0 236 h-62 v164 h-88 Z M480 378 v80 h58 a40 40 0 0 0 0 -80 Z" fill="#fff" fill-rule="evenodd"/></svg>

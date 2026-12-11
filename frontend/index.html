@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Physiq — AI Fitness Coach</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="/static/i18n.js"></script>
@@ -46,6 +47,13 @@ header{
   display:flex;align-items:center;gap:6px;
 }
 .ai-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
+.header-right{display:flex;align-items:center;gap:10px}
+.lang-switch{display:flex;background:var(--card);border-radius:999px;box-shadow:var(--shadow);padding:3px}
+.lang-switch button{
+  border:0;background:transparent;color:var(--muted);font:inherit;font-size:.72rem;font-weight:700;
+  padding:5px 10px;border-radius:999px;cursor:pointer;
+}
+.lang-switch button.active{background:var(--ink);color:#fff}
 
 /* ── Nav (segmented control) ── */
 nav{
@@ -356,6 +364,7 @@ textarea{resize:vertical;min-height:72px}
 
 @media(max-width:640px){
   header,main{padding-left:16px;padding-right:16px}
+  .ai-badge{display:none}
   .tab{padding:9px 14px}
   .form-grid,.form-grid.three,.two-col{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:1fr 1fr}
@@ -368,7 +377,13 @@ textarea{resize:vertical;min-height:72px}
 
 <header>
   <div class="logo"><div class="logo-mark">P</div>Physiq<span>AI</span></div>
-  <span class="ai-badge" data-i18n="header.badge">GPT-4o Vision</span>
+  <div class="header-right">
+    <span class="ai-badge" data-i18n="header.badge">GPT-4o Vision</span>
+    <div class="lang-switch" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr" onclick="setLang('fr')">FR</button>
+      <button type="button" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
 </header>
 
 <nav>
@@ -578,6 +593,11 @@ let programData = null;
 
 // ── i18n ──────────────────────────────────────────────────────────────────
 applyTranslations();
+document.querySelectorAll('.lang-switch button').forEach(b => {
+  const on = b.dataset.lang === LANG;
+  b.classList.toggle('active', on);
+  b.setAttribute('aria-pressed', on);
+});
 document.querySelectorAll('#p-days option').forEach(o => { o.textContent = t('program.daysOption', { n: o.value }); });
 
 // ── Tabs ──────────────────────────────────────────────────────────────────
