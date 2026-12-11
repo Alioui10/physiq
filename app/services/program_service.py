@@ -3,6 +3,7 @@ from openai import AsyncOpenAI
 from app.config import get_settings
 from app.models.requests import ProgramRequest
 from app.models.responses import WeeklyProgram
+from app.services.language import language_instruction
 
 _SYSTEM_PROMPT = """You are an elite certified personal trainer and sports nutritionist.
 Generate a detailed, science-based fitness program tailored to the user's stats and goals.
@@ -69,7 +70,7 @@ async def generate_program(client: AsyncOpenAI, req: ProgramRequest) -> WeeklyPr
         model=settings.openai_model,
         max_tokens=4096,
         messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "system", "content": _SYSTEM_PROMPT + language_instruction(req.language)},
             {"role": "user", "content": user_message},
         ],
     )

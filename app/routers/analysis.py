@@ -1,3 +1,4 @@
+from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from openai import AsyncOpenAI
 from app.config import Settings, get_settings
@@ -14,10 +15,11 @@ router = APIRouter(prefix="/analysis", tags=["Body Analysis"])
 async def upload_and_analyze(
     photo: UploadFile = File(...),
     context: str = Form(default=""),
+    language: Literal["fr", "en"] = Form(default="en"),
     settings: Settings = Depends(get_settings),
     client: AsyncOpenAI = Depends(get_openai_client),
 ) -> BodyAnalysisResult:
     if settings.demo_mode:
-        return BodyAnalysisResult(**(await fake_analysis(context)))
+        return BodyAnalysisResult(**(await fake_analysis(context, language)))
     image_b64, mime_type = await validate_and_encode_image(photo, settings.max_image_bytes)
-    return await analyze_body_composition(client, image_b64, mime_type, context or "None provided")
+    return await analyze_body_composition(client, image_b64, mime_type, context or "None provided", language)

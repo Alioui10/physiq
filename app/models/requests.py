@@ -38,6 +38,7 @@ class ProgramRequest(BaseModel):
     )
     injuries_or_limits: Optional[str] = None
     additional_notes: Optional[str] = None
+    language: Literal["fr", "en"] = "en"
 
 
 class ChatMessage(BaseModel):
@@ -51,3 +52,4 @@ class ChatRequest(BaseModel):
         None,
         description="Optional user stats/program context to ground the coach",
     )
+    language: Literal["fr", "en"] = "en"

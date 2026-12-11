@@ -18,5 +18,5 @@ async def coach_chat(
     settings = get_settings()
     if settings.demo_mode:
         last = req.messages[-1].content
-        return ChatResponse(**(await fake_chat(last)))
+        return ChatResponse(**(await fake_chat(last, req.language)))
     return await chat_with_coach(client, req)

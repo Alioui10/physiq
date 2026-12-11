@@ -3,6 +3,7 @@ from openai import AsyncOpenAI
 from app.config import get_settings
 from app.models.requests import ChatRequest
 from app.models.responses import ChatResponse
+from app.services.language import language_instruction
 
 _SYSTEM_PROMPT = """You are Physiq Coach — a world-class AI fitness coach combining the knowledge of:
 - Elite personal trainers (programming, periodization, form)
@@ -26,7 +27,8 @@ After your reply, always include a JSON block on the last line with suggested fo
 async def chat_with_coach(client: AsyncOpenAI, req: ChatRequest) -> ChatResponse:
     settings = get_settings()
 
-    system_content = _SYSTEM_PROMPT
+    system_content = _SYSTEM_PROMPT + language_instruction(req.language, json_output=False)
+    system_content += " The suggested follow-up questions must be in that language too."
     if req.user_context:
         system_content += (
             f"\n\nUser context:\n{json.dumps(req.user_context, indent=2)}"
