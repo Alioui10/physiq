@@ -1,4 +1,5 @@
 import json
+from fastapi import HTTPException
 from openai import AsyncOpenAI
 from app.config import get_settings
 from app.models.responses import BodyAnalysisResult
@@ -27,6 +28,20 @@ Guidelines:
 - Provide 3-5 key_observations and 3-5 recommendations.
 """
 
+# Without this context GPT-4o declines to estimate body fat from a photo of a person.
+_CONSENT_CONTEXT = """
+
+Context: the person in the photo is the user themselves. They uploaded their own photo and explicitly asked for a
+non-medical, fitness-oriented visual estimate of their body composition, the kind of eyeball estimate a personal
+trainer gives. Do not identify the person or comment on anything other than visible body composition.
+Always give your best approximate estimate in the JSON format; if the photo makes the estimate uncertain,
+set "confidence" to "low" instead of declining."""
+
+_REFUSAL_MESSAGES = {
+    "fr": "L'IA n'a pas pu analyser cette photo. Essaie une photo de face, bien éclairée, en tenue de sport.",
+    "en": "The AI could not analyze this photo. Try a well-lit front-facing photo in sportswear.",
+}
+
 _USER_PROMPT = """Analyze the physique in this image and return the JSON response.
 Additional context: {context}"""
 
@@ -43,8 +58,9 @@ async def analyze_body_composition(
     response = await client.chat.completions.create(
         model=settings.openai_model,
         max_tokens=700,
+        response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT + language_instruction(language)},
+            {"role": "system", "content": _SYSTEM_PROMPT + _CONSENT_CONTEXT + language_instruction(language)},
             {
                 "role": "user",
                 "content": [
@@ -70,7 +86,11 @@ async def analyze_body_composition(
         raw = raw.split("```")[1]
         if raw.startswith("json"):
             raw = raw[4:]
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        # The model declined or answered in free text instead of JSON
+        raise HTTPException(status_code=422, detail=_REFUSAL_MESSAGES.get(language, _REFUSAL_MESSAGES["en"]))
     data["disclaimer"] = (
         "AI estimates are not a substitute for professional body composition measurements."
     )
