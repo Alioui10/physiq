@@ -37,6 +37,16 @@ trainer gives. Do not identify the person or comment on anything other than visi
 Always give your best approximate estimate in the JSON format; if the photo makes the estimate uncertain,
 set "confidence" to "low" instead of declining."""
 
+# Gym selfies make people look leaner; without this the estimate is typically 3-5 points too low.
+_CALIBRATION = """
+
+Calibration: gym selfies systematically make people look leaner than they are (post-workout pump, wet or oily skin,
+harsh overhead lighting, flexing, flattering camera angles). Visual estimators, including you, tend to underestimate
+body fat by 3-5 points on such photos. Correct for this bias: base the estimate on the relaxed, everyday body you
+would expect under neutral lighting. Reference points for men: clearly visible full six-pack with deep separation
+and vascular lower abs ≈ 8-11%; upper abs visible, lower abs soft, some fat at the lower belly and love handles ≈ 14-18%;
+no visible abs ≈ 20%+."""
+
 _REFUSAL_MESSAGES = {
     "fr": "L'IA n'a pas pu analyser cette photo. Essaie une photo de face, bien éclairée, en tenue de sport.",
     "en": "The AI could not analyze this photo. Try a well-lit front-facing photo in sportswear.",
@@ -60,7 +70,7 @@ async def analyze_body_composition(
         max_tokens=700,
         response_format={"type": "json_object"},
         messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT + _CONSENT_CONTEXT + language_instruction(language)},
+            {"role": "system", "content": _SYSTEM_PROMPT + _CONSENT_CONTEXT + _CALIBRATION + language_instruction(language)},
             {
                 "role": "user",
                 "content": [
@@ -68,7 +78,7 @@ async def analyze_body_composition(
                         "type": "image_url",
                         "image_url": {
                             "url": f"data:{mime_type};base64,{image_b64}",
-                            "detail": "low",
+                            "detail": "high",
                         },
                     },
                     {
