@@ -2,6 +2,7 @@ import json
 from openai import AsyncOpenAI
 from app.config import get_settings
 from app.models.responses import BodyAnalysisResult
+from app.services.language import Language, language_instruction
 
 _SYSTEM_PROMPT = """You are an expert sports scientist and body composition analyst.
 You analyze physique photos to estimate body fat percentage and provide detailed observations.
@@ -35,6 +36,7 @@ async def analyze_body_composition(
     image_b64: str,
     mime_type: str,
     user_context: str = "None provided",
+    language: Language = "en",
 ) -> BodyAnalysisResult:
     settings = get_settings()
 
@@ -42,7 +44,7 @@ async def analyze_body_composition(
         model=settings.openai_model,
         max_tokens=700,
         messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "system", "content": _SYSTEM_PROMPT + language_instruction(language)},
             {
                 "role": "user",
                 "content": [

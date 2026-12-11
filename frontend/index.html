@@ -5,117 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Physiq — AI Fitness Coach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="/static/i18n.js"></script>
 <style>
 :root {
-  --bg:      #080810;
-  --surface: #10101a;
-  --card:    #161620;
-  --border:  #252535;
-  --accent:  #7c6fff;
-  --accent2: #00e5b3;
-  --danger:  #ff4d6d;
-  --text:    #eeeef8;
-  --muted:   #666688;
-  --r:       16px;
-  --font:    'Inter', system-ui, sans-serif;
+  --bg:      #f6f6f8;
+  --surface: #f1f1f4;
+  --card:    #ffffff;
+  --border:  #ebebef;
+  --ink:     #111114;
+  --text:    #111114;
+  --muted:   #8a8a96;
+  --protein: #ef6b6b;
+  --carbs:   #f3a33b;
+  --fat:     #4a8fe7;
+  --green:   #2fb56b;
+  --danger:  #e5484d;
+  --r:       24px;
+  --shadow:  0 1px 2px rgba(17,17,20,.04), 0 8px 24px rgba(17,17,20,.06);
+  --font:    'Inter', system-ui, -apple-system, sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 
 /* ── Header ── */
 header{
   display:flex;align-items:center;justify-content:space-between;
-  padding:16px 28px;
-  background:rgba(8,8,16,.85);
-  backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:100;
+  padding:18px 28px;max-width:980px;margin:0 auto;width:100%;
 }
-.logo{
-  font-size:1.6rem;font-weight:900;letter-spacing:-1px;
-  background:linear-gradient(120deg,var(--accent),var(--accent2));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+.logo{font-size:1.5rem;font-weight:800;letter-spacing:-.8px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.logo-mark{
+  width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800;
 }
-.logo span{font-weight:300;opacity:.7}
+.logo span{font-weight:500;color:var(--muted)}
 .ai-badge{
-  font-size:.68rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
-  background:linear-gradient(120deg,var(--accent),var(--accent2));
-  color:#fff;padding:4px 12px;border-radius:20px;
+  font-size:.72rem;font-weight:600;
+  background:var(--card);color:var(--ink);
+  padding:7px 14px;border-radius:999px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:6px;
 }
+.ai-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
 
-/* ── Nav ── */
+/* ── Nav (segmented control) ── */
 nav{
-  display:flex;gap:4px;padding:20px 28px 0;
-  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;gap:4px;padding:5px;margin:4px auto 0;
+  background:#e9e9ee;border-radius:999px;width:max-content;max-width:calc(100% - 32px);
 }
 .tab{
-  padding:10px 20px;border-radius:12px 12px 0 0;
-  border:1px solid transparent;border-bottom:none;
+  padding:10px 22px;border-radius:999px;border:none;
   background:none;color:var(--muted);
-  font-size:.875rem;font-weight:500;cursor:pointer;
+  font-size:.875rem;font-weight:600;cursor:pointer;
   transition:all .2s;display:flex;align-items:center;gap:8px;
   font-family:var(--font);
 }
-.tab:hover{color:var(--text);background:var(--card)}
-.tab.active{
-  color:var(--text);background:var(--bg);
-  border-color:var(--border);position:relative;bottom:-1px;
-}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);background:var(--card);box-shadow:0 2px 8px rgba(17,17,20,.08)}
 .tab-icon{font-size:1rem}
 
 /* ── Layout ── */
-main{flex:1;padding:32px 28px;max-width:980px;margin:0 auto;width:100%}
+main{flex:1;padding:28px 28px 48px;max-width:980px;margin:0 auto;width:100%}
 .panel{display:none}
 .panel.active{display:block}
 
 /* ── Cards ── */
 .card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:var(--r);padding:26px;margin-bottom:18px;
+  background:var(--card);border:none;
+  border-radius:var(--r);padding:26px;margin-bottom:16px;
+  box-shadow:var(--shadow);
 }
 .card-title{
-  font-size:.95rem;font-weight:600;margin-bottom:18px;
+  font-size:1.05rem;font-weight:700;margin-bottom:18px;letter-spacing:-.2px;
   display:flex;align-items:center;gap:8px;
 }
-.card-title .dot{
-  width:8px;height:8px;border-radius:50%;flex-shrink:0;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 0 8px var(--accent);
-}
+.card-title .dot{display:none}
 
 /* ── Upload zone ── */
 .upload-zone{
-  border:2px dashed var(--border);border-radius:var(--r);
+  border:2px dashed #d9d9e0;border-radius:20px;background:var(--surface);
   padding:48px 24px;text-align:center;cursor:pointer;
   transition:all .25s;position:relative;overflow:hidden;
 }
-.upload-zone:hover,.upload-zone.drag{
-  border-color:var(--accent);
-  background:rgba(124,111,255,.05);
-  box-shadow:0 0 32px rgba(124,111,255,.1);
-}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--ink);background:#ececf0}
 .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
-.upload-icon{font-size:2.8rem;margin-bottom:14px;display:block}
+.upload-icon{
+  width:64px;height:64px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);
+  font-size:1.8rem;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+}
 .upload-zone p{color:var(--muted);font-size:.875rem;line-height:1.6}
-.upload-zone strong{color:var(--accent)}
+.upload-zone strong{color:var(--ink)}
 #preview-wrap{position:relative;display:none}
 #preview-img{
-  max-width:100%;max-height:300px;border-radius:12px;
+  max-width:100%;max-height:320px;border-radius:16px;
   object-fit:cover;display:block;margin:0 auto;
 }
 
 /* scan animation overlay */
-.scan-overlay{
-  position:absolute;inset:0;border-radius:12px;
-  overflow:hidden;display:none;pointer-events:none;
-}
+.scan-overlay{position:absolute;inset:0;border-radius:16px;overflow:hidden;display:none;pointer-events:none}
 .scan-line{
   position:absolute;left:0;right:0;height:3px;
-  background:linear-gradient(90deg,transparent,var(--accent2),var(--accent),transparent);
-  box-shadow:0 0 12px var(--accent2);
-  animation:scanMove 1.8s ease-in-out infinite;
-  border-radius:2px;
+  background:linear-gradient(90deg,transparent,#fff,transparent);
+  box-shadow:0 0 14px rgba(255,255,255,.9);
+  animation:scanMove 1.8s ease-in-out infinite;border-radius:2px;
 }
 @keyframes scanMove{
   0%{top:-3px;opacity:0}
@@ -124,49 +115,42 @@ main{flex:1;padding:32px 28px;max-width:980px;margin:0 auto;width:100%}
   100%{top:calc(100% + 3px);opacity:0}
 }
 .scan-corners::before,.scan-corners::after{
-  content:'';position:absolute;width:20px;height:20px;
-  border-color:var(--accent2);border-style:solid;
-  box-shadow:0 0 10px var(--accent2);
+  content:'';position:absolute;width:24px;height:24px;
+  border-color:#fff;border-style:solid;
 }
-.scan-corners::before{top:8px;left:8px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
-.scan-corners::after{bottom:8px;right:8px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}
+.scan-corners::before{top:10px;left:10px;border-width:3px 0 0 3px;border-radius:8px 0 0 0}
+.scan-corners::after{bottom:10px;right:10px;border-width:0 3px 3px 0;border-radius:0 0 8px 0}
 
 /* ── Forms ── */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-grid.three{grid-template-columns:1fr 1fr 1fr}
-.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group{display:flex;flex-direction:column;gap:7px}
 .form-group.full{grid-column:1/-1}
-label{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+label{font-size:.78rem;color:var(--muted);font-weight:600}
 input[type=text],input[type=number],select,textarea{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:9px;color:var(--text);padding:10px 14px;
-  font-size:.875rem;font-family:var(--font);outline:none;
-  transition:border-color .2s,box-shadow .2s;width:100%;
+  background:var(--surface);border:1.5px solid transparent;
+  border-radius:14px;color:var(--text);padding:12px 14px;
+  font-size:.9rem;font-family:var(--font);outline:none;
+  transition:border-color .2s,background .2s;width:100%;
 }
-input:focus,select:focus,textarea:focus{
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(124,111,255,.12);
-}
-select option{background:var(--card)}
-textarea{resize:vertical;min-height:68px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);background:var(--card)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8a96' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+textarea{resize:vertical;min-height:72px}
 
 /* ── Buttons ── */
 .btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:12px 28px;border-radius:11px;border:none;
-  font-size:.9rem;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 30px;border-radius:999px;border:none;
+  font-size:.95rem;font-weight:700;cursor:pointer;
   transition:all .2s;font-family:var(--font);
 }
-.btn-primary{
-  background:linear-gradient(135deg,var(--accent),#a89aff);
-  color:#fff;box-shadow:0 4px 20px rgba(124,111,255,.3);
-}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(124,111,255,.45)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(17,17,20,.2)}
 .btn-primary:active{transform:none}
-.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
 .spinner{
-  width:17px;height:17px;
-  border:2px solid rgba(255,255,255,.25);border-top-color:#fff;
+  width:18px;height:18px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
   border-radius:50%;animation:spin .65s linear infinite;display:none;
 }
 .loading .spinner{display:block}
@@ -180,100 +164,105 @@ textarea{resize:vertical;min-height:68px}
 
 /* ── Stats grid ── */
 .stat-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:12px;margin-bottom:18px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:12px;margin-bottom:16px;
 }
 .stat-box{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:12px;padding:18px 14px;text-align:center;
-  position:relative;overflow:hidden;transition:border-color .2s;
+  background:var(--card);border-radius:20px;padding:18px 16px;
+  box-shadow:var(--shadow);text-align:left;
+  display:flex;flex-direction:column;gap:6px;justify-content:space-between;min-height:104px;
 }
-.stat-box:hover{border-color:var(--accent)}
-.stat-box::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(135deg,rgba(124,111,255,.06),transparent);
-  pointer-events:none;
+.stat-box .val{font-size:1.9rem;font-weight:800;line-height:1.05;letter-spacing:-.8px;color:var(--ink)}
+.stat-box .lbl{font-size:.78rem;color:var(--muted);font-weight:600}
+
+/* ── Rings (Cal AI style progress circles) ── */
+.ring-box{align-items:center;text-align:center;justify-content:center}
+.ring{position:relative;width:84px;height:84px;margin:2px auto 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .track{stroke:#efeff3}
+.ring .prog{transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1);stroke-linecap:round}
+.ring .ring-val{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;font-weight:800;letter-spacing:-.5px;color:var(--ink);
 }
-.stat-box .val{
-  font-size:2rem;font-weight:900;line-height:1;margin-bottom:5px;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+.hero-cal{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--card);border-radius:20px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:12px;
 }
-.stat-box .lbl{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.hero-cal .val{font-size:2.6rem;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.hero-cal .lbl{font-size:.85rem;color:var(--muted);font-weight:600;margin-top:6px}
+.hero-cal .ring{width:96px;height:96px;margin:0}
+.hero-cal .ring-val{font-size:1.6rem}
 
 /* ── Pill tags ── */
 .pill{
   display:inline-flex;align-items:center;
-  padding:5px 12px;border-radius:20px;
-  font-size:.75rem;font-weight:600;margin:3px;
+  padding:7px 13px;border-radius:999px;
+  font-size:.78rem;font-weight:600;margin:3px;
 }
-.pill-accent{background:rgba(124,111,255,.14);color:#a89aff;border:1px solid rgba(124,111,255,.28)}
-.pill-green{background:rgba(0,229,179,.1);color:var(--accent2);border:1px solid rgba(0,229,179,.25)}
-.pill-red{background:rgba(255,77,109,.1);color:#ff8099;border:1px solid rgba(255,77,109,.25)}
+.pill-accent{background:var(--surface);color:var(--ink)}
+.pill-green{background:rgba(47,181,107,.12);color:#1f8a50}
+.pill-red{background:rgba(229,72,77,.1);color:var(--danger)}
 
 /* ── List items ── */
-.list-block{display:flex;flex-direction:column;gap:8px}
+.list-block{display:flex;flex-direction:column;gap:10px}
 .list-item{
-  display:flex;gap:10px;align-items:flex-start;
-  font-size:.875rem;line-height:1.55;
+  display:flex;gap:12px;align-items:flex-start;
+  font-size:.9rem;line-height:1.55;
 }
 .list-item::before{
-  content:'';width:6px;height:6px;border-radius:50%;
-  background:var(--accent);flex-shrink:0;margin-top:6px;
+  content:'';width:7px;height:7px;border-radius:50%;
+  background:var(--ink);flex-shrink:0;margin-top:7px;
 }
 
 /* ── Confidence badge ── */
 .conf-badge{
   display:inline-flex;align-items:center;gap:5px;
-  font-size:.72rem;font-weight:700;padding:4px 11px;border-radius:20px;
-  text-transform:uppercase;letter-spacing:.4px;
+  font-size:.82rem;font-weight:700;padding:6px 12px;border-radius:999px;
+  letter-spacing:0;
 }
-.conf-high{background:rgba(0,229,179,.12);color:var(--accent2)}
-.conf-medium{background:rgba(245,158,11,.1);color:#f59e0b}
-.conf-low{background:rgba(255,77,109,.1);color:#ff8099}
+.conf-high{background:rgba(47,181,107,.12);color:#1f8a50}
+.conf-medium{background:rgba(243,163,59,.14);color:#b46d0d}
+.conf-low{background:rgba(229,72,77,.1);color:var(--danger)}
 
 .disclaimer{
-  font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);
-  padding-top:12px;margin-top:12px;font-style:italic;
+  font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);
+  padding-top:12px;margin-top:12px;
 }
 
 /* ── Program: day tabs ── */
-.day-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.day-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .day-btn{
-  padding:7px 15px;border-radius:8px;
-  border:1px solid var(--border);background:var(--surface);
-  color:var(--muted);font-size:.78rem;font-weight:600;
+  padding:9px 16px;border-radius:999px;
+  border:none;background:var(--surface);
+  color:var(--muted);font-size:.8rem;font-weight:600;
   cursor:pointer;transition:all .15s;font-family:var(--font);
 }
-.day-btn:hover{color:var(--text);border-color:var(--accent)}
-.day-btn.active{
-  background:linear-gradient(135deg,var(--accent),#a89aff);
-  border-color:transparent;color:#fff;
-  box-shadow:0 4px 14px rgba(124,111,255,.35);
-}
-.exercise-table{width:100%;border-collapse:collapse;font-size:.84rem}
+.day-btn:hover{color:var(--ink)}
+.day-btn.active{background:var(--ink);color:#fff}
+.exercise-table{width:100%;border-collapse:collapse;font-size:.87rem}
 .exercise-table th{
-  text-align:left;padding:9px 12px;color:var(--muted);
+  text-align:left;padding:10px 12px;color:var(--muted);
   border-bottom:1px solid var(--border);
-  font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;font-weight:600;
+  font-size:.75rem;font-weight:600;
 }
-.exercise-table td{padding:12px;border-bottom:1px solid var(--border);vertical-align:top}
+.exercise-table td{padding:13px 12px;border-bottom:1px solid var(--border);vertical-align:top}
 .exercise-table tr:last-child td{border-bottom:none}
-.exercise-table tr:hover td{background:rgba(255,255,255,.02)}
 .ex-name{font-weight:600}
-.ex-note{font-size:.73rem;color:var(--muted);margin-top:3px}
-.macro-bar{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:8px 0 6px}
-.macro-bar-p{background:var(--accent)}
-.macro-bar-c{background:var(--accent2)}
-.macro-bar-f{background:#f59e0b}
-.macro-labels{display:flex;gap:14px;font-size:.73rem;color:var(--muted)}
-.macro-labels span{display:flex;align-items:center;gap:5px}
-.macro-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ex-note{font-size:.76rem;color:var(--muted);margin-top:3px}
+.macro-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;margin:10px 0 8px;gap:3px}
+.macro-bar > div{border-radius:999px}
+.macro-bar-p{background:var(--protein)}
+.macro-bar-c{background:var(--carbs)}
+.macro-bar-f{background:var(--fat)}
+.macro-labels{display:flex;gap:16px;font-size:.78rem;color:var(--muted);font-weight:500}
+.macro-labels span{display:flex;align-items:center;gap:6px}
+.macro-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
 
 /* ── Chat ── */
 .chat-window{
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r);height:460px;overflow-y:auto;
+  background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+  height:480px;overflow-y:auto;
   padding:20px;display:flex;flex-direction:column;gap:14px;
   margin-bottom:14px;scroll-behavior:smooth;
 }
@@ -285,23 +274,16 @@ textarea{resize:vertical;min-height:68px}
 .msg-avatar{
   width:32px;height:32px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:.8rem;font-weight:800;flex-shrink:0;
+  font-size:.7rem;font-weight:800;flex-shrink:0;
 }
-.msg.assistant .msg-avatar{
-  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
-}
-.msg.user .msg-avatar{background:var(--border);color:var(--muted)}
+.msg.assistant .msg-avatar{background:var(--ink);color:#fff}
+.msg.user .msg-avatar{background:var(--surface);color:var(--muted)}
 .msg-bubble{
-  padding:12px 16px;border-radius:14px;
-  font-size:.875rem;line-height:1.65;white-space:pre-line;
+  padding:12px 16px;border-radius:20px;
+  font-size:.9rem;line-height:1.6;white-space:pre-line;
 }
-.msg.assistant .msg-bubble{
-  background:var(--card);border:1px solid var(--border);border-top-left-radius:4px;
-}
-.msg.user .msg-bubble{
-  background:linear-gradient(135deg,var(--accent),#a89aff);
-  color:#fff;border-top-right-radius:4px;
-}
+.msg.assistant .msg-bubble{background:var(--surface);border-top-left-radius:6px}
+.msg.user .msg-bubble{background:var(--ink);color:#fff;border-top-right-radius:6px}
 .typing-dots span{
   display:inline-block;width:6px;height:6px;border-radius:50%;
   background:var(--muted);margin:0 2px;
@@ -311,82 +293,93 @@ textarea{resize:vertical;min-height:68px}
 .typing-dots span:nth-child(3){animation-delay:.3s}
 @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
 
-.chat-input-row{display:flex;gap:10px;align-items:flex-end}
-.chat-input-row textarea{flex:1;min-height:48px;max-height:120px;resize:none;padding:13px 16px}
-.chat-send{
-  width:48px;height:48px;border-radius:11px;
-  background:linear-gradient(135deg,var(--accent),#a89aff);
-  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;transition:all .2s;box-shadow:0 4px 14px rgba(124,111,255,.3);
+.chat-input-row{
+  display:flex;gap:10px;align-items:flex-end;
+  background:var(--card);border-radius:999px;padding:6px 6px 6px 8px;box-shadow:var(--shadow);
 }
-.chat-send:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,111,255,.4)}
-.chat-send svg{width:18px;height:18px}
-.follow-ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;margin-bottom:4px}
+.chat-input-row textarea{
+  flex:1;min-height:44px;max-height:120px;resize:none;padding:12px 14px;
+  background:transparent;border:none;border-radius:999px;
+}
+.chat-input-row textarea:focus{background:transparent;border:none}
+.chat-send{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--ink);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;
+}
+.chat-send:hover{transform:scale(1.05)}
+.chat-send svg{width:17px;height:17px}
+.follow-ups{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;margin-bottom:10px}
 .follow-up-chip{
-  padding:7px 15px;background:var(--card);
-  border:1px solid var(--border);border-radius:20px;
-  font-size:.77rem;color:var(--accent);cursor:pointer;
+  padding:9px 15px;background:var(--card);box-shadow:var(--shadow);
+  border:none;border-radius:999px;
+  font-size:.8rem;font-weight:500;color:var(--ink);cursor:pointer;
   transition:all .15s;font-family:var(--font);
 }
-.follow-up-chip:hover{background:rgba(124,111,255,.1);border-color:var(--accent)}
+.follow-up-chip:hover{background:var(--ink);color:#fff}
 .empty-chat{
   flex:1;display:flex;flex-direction:column;
   align-items:center;justify-content:center;
   gap:12px;color:var(--muted);text-align:center;
 }
-.empty-chat .big-icon{font-size:3rem;opacity:.35}
-.empty-chat p{font-size:.875rem;max-width:260px;line-height:1.6}
-.empty-starters{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.empty-chat .big-icon{
+  font-size:2rem;width:72px;height:72px;border-radius:50%;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+}
+.empty-chat p{font-size:.9rem;max-width:300px;line-height:1.6}
+.empty-starters{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .starter-btn{
-  padding:8px 18px;border-radius:20px;
-  background:var(--card);border:1px solid var(--border);
-  color:var(--accent);font-size:.78rem;cursor:pointer;
+  padding:11px 20px;border-radius:999px;
+  background:var(--surface);border:none;
+  color:var(--ink);font-size:.82rem;font-weight:500;cursor:pointer;
   font-family:var(--font);transition:all .15s;
 }
-.starter-btn:hover{background:rgba(124,111,255,.1);border-color:var(--accent)}
+.starter-btn:hover{background:var(--ink);color:#fff}
 
 /* ── Toast ── */
 .toast{
-  position:fixed;bottom:24px;right:24px;
-  background:var(--card);border:1px solid var(--border);
-  border-left:3px solid var(--danger);
-  padding:14px 18px;border-radius:11px;font-size:.84rem;max-width:340px;
-  transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;
+  position:fixed;bottom:24px;left:50%;
+  background:var(--ink);color:#fff;
+  padding:13px 20px;border-radius:999px;font-size:.86rem;font-weight:500;max-width:360px;
+  transform:translate(-50%,80px);opacity:0;transition:all .3s;z-index:999;
+  box-shadow:0 10px 30px rgba(17,17,20,.25);
 }
-.toast.show{transform:none;opacity:1}
-.toast.success{border-left-color:var(--accent2)}
+.toast::before{content:'✕';margin-right:8px;color:#ff8a8d;font-weight:700}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.success::before{content:'✓';color:#6fe3a2}
 
 /* ── Section label ── */
-.sec-label{
-  font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;
-  color:var(--muted);font-weight:700;margin-bottom:10px;
-}
+.sec-label{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:10px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
 @media(max-width:640px){
-  header,nav,main{padding-left:16px;padding-right:16px}
-  .form-grid,.form-grid.three{grid-template-columns:1fr}
+  header,main{padding-left:16px;padding-right:16px}
+  .tab{padding:9px 14px}
+  .form-grid,.form-grid.three,.two-col{grid-template-columns:1fr}
   .stat-grid{grid-template-columns:1fr 1fr}
   .msg{max-width:95%}
-  .chat-window{height:380px}
+  .chat-window{height:400px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">Physiq<span>AI</span></div>
-  <span class="ai-badge">✦ GPT-4o Vision</span>
+  <div class="logo"><div class="logo-mark">P</div>Physiq<span>AI</span></div>
+  <span class="ai-badge" data-i18n="header.badge">GPT-4o Vision</span>
 </header>
 
 <nav>
   <button class="tab active" onclick="switchTab('analyze',this)">
-    <span class="tab-icon">🔬</span> Analyze
+    <span class="tab-icon">📸</span> <span data-i18n="tab.analyze">Analyze</span>
   </button>
   <button class="tab" onclick="switchTab('program',this)">
-    <span class="tab-icon">📋</span> Program
+    <span class="tab-icon">🏋️</span> <span data-i18n="tab.program">Program</span>
   </button>
   <button class="tab" onclick="switchTab('chat',this)">
-    <span class="tab-icon">💬</span> Coach
+    <span class="tab-icon">💬</span> <span data-i18n="tab.coach">Coach</span>
   </button>
 </nav>
 
@@ -395,7 +388,7 @@ textarea{resize:vertical;min-height:68px}
 <!-- ══════════════ ANALYZE ══════════════ -->
 <div class="panel active" id="panel-analyze">
   <div class="card">
-    <div class="card-title"><span class="dot"></span>Upload Your Physique Photo</div>
+    <div class="card-title"><span class="dot"></span><span data-i18n="analyze.uploadTitle">Upload your physique photo</span></div>
     <div class="upload-zone" id="drop-zone">
       <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp"/>
       <div id="preview-wrap">
@@ -406,39 +399,39 @@ textarea{resize:vertical;min-height:68px}
       </div>
       <div id="upload-placeholder">
         <span class="upload-icon">📸</span>
-        <p><strong>Click to upload</strong> or drag & drop</p>
-        <p style="margin-top:6px;font-size:.78rem">JPEG · PNG · WebP — max 10 MB</p>
+        <p><strong data-i18n="analyze.uploadClick">Click to upload</strong> <span data-i18n="analyze.uploadDrag">or drag & drop</span></p>
+        <p style="margin-top:6px;font-size:.78rem" data-i18n="analyze.uploadFormats">JPEG · PNG · WebP — max 10 MB</p>
       </div>
     </div>
     <div style="margin-top:16px">
       <div class="form-group">
-        <label>Context (optional)</label>
-        <input type="text" id="analyze-context" placeholder="e.g. male, 25 years old, 180 cm, 80 kg"/>
+        <label data-i18n="analyze.context">Context (optional)</label>
+        <input type="text" id="analyze-context" data-i18n-placeholder="analyze.contextPh"/>
       </div>
     </div>
-    <div style="margin-top:18px;display:flex;align-items:center;gap:14px">
+    <div style="margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <button class="btn btn-primary" id="analyze-btn" onclick="runAnalysis()">
-        <span class="btn-text">⚡ Analyze with AI</span>
+        <span class="btn-text" data-i18n="analyze.btn">Analyze with AI</span>
         <div class="spinner"></div>
       </button>
-      <span id="analyze-status" style="font-size:.8rem;color:var(--muted)"></span>
+      <span id="analyze-status" style="font-size:.82rem;color:var(--muted)"></span>
     </div>
   </div>
 
   <div id="analysis-result" class="result-hidden result-section">
     <div class="stat-grid" id="stat-grid"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="two-col">
       <div class="card">
-        <div class="card-title"><span class="dot"></span>Key Observations</div>
+        <div class="card-title"><span class="dot"></span><span data-i18n="analyze.observations">Key observations</span></div>
         <div class="list-block" id="observations-list"></div>
       </div>
       <div class="card">
-        <div class="card-title"><span class="dot"></span>Recommendations</div>
+        <div class="card-title"><span class="dot"></span><span data-i18n="analyze.recommendations">Recommendations</span></div>
         <div class="list-block" id="recommendations-list"></div>
       </div>
     </div>
     <div class="card" style="margin-bottom:0">
-      <div class="card-title"><span class="dot"></span>Visible Muscle Groups</div>
+      <div class="card-title"><span class="dot"></span><span data-i18n="analyze.muscles">Visible muscle groups</span></div>
       <div id="muscle-pills" style="margin-bottom:12px"></div>
       <p class="disclaimer" id="disclaimer-text"></p>
     </div>
@@ -448,104 +441,105 @@ textarea{resize:vertical;min-height:68px}
 <!-- ══════════════ PROGRAM ══════════════ -->
 <div class="panel" id="panel-program">
   <div class="card">
-    <div class="card-title"><span class="dot"></span>Your Stats</div>
+    <div class="card-title"><span class="dot"></span><span data-i18n="program.stats">Your stats</span></div>
     <div class="form-grid three">
       <div class="form-group">
-        <label>Age</label>
+        <label data-i18n="program.age">Age</label>
         <input type="number" id="p-age" value="25" min="13" max="100"/>
       </div>
       <div class="form-group">
-        <label>Sex</label>
-        <select id="p-sex"><option value="male">Male</option><option value="female">Female</option></select>
-      </div>
-      <div class="form-group">
-        <label>Fitness Level</label>
-        <select id="p-level">
-          <option value="beginner">Beginner</option>
-          <option value="intermediate" selected>Intermediate</option>
-          <option value="advanced">Advanced</option>
+        <label data-i18n="program.sex">Sex</label>
+        <select id="p-sex">
+          <option value="male" data-i18n="program.male">Male</option>
+          <option value="female" data-i18n="program.female">Female</option>
         </select>
       </div>
-      <div class="form-group"><label>Weight (kg)</label><input type="number" id="p-weight" value="80"/></div>
-      <div class="form-group"><label>Height (cm)</label><input type="number" id="p-height" value="178"/></div>
-      <div class="form-group"><label>Body Fat % (optional)</label><input type="number" id="p-bf" placeholder="e.g. 18"/></div>
+      <div class="form-group">
+        <label data-i18n="program.level">Fitness level</label>
+        <select id="p-level">
+          <option value="beginner" data-i18n="program.beginner">Beginner</option>
+          <option value="intermediate" selected data-i18n="program.intermediate">Intermediate</option>
+          <option value="advanced" data-i18n="program.advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="form-group"><label data-i18n="program.weight">Weight (kg)</label><input type="number" id="p-weight" value="80"/></div>
+      <div class="form-group"><label data-i18n="program.height">Height (cm)</label><input type="number" id="p-height" value="178"/></div>
+      <div class="form-group"><label data-i18n="program.bodyFat">Body fat % (optional)</label><input type="number" id="p-bf" data-i18n-placeholder="program.bodyFatPh"/></div>
     </div>
   </div>
   <div class="card">
-    <div class="card-title"><span class="dot"></span>Program Settings</div>
+    <div class="card-title"><span class="dot"></span><span data-i18n="program.settings">Program settings</span></div>
     <div class="form-grid">
       <div class="form-group">
-        <label>Goal</label>
+        <label data-i18n="program.goal">Goal</label>
         <select id="p-goal">
-          <option value="lose_fat">Lose Fat</option>
-          <option value="build_muscle" selected>Build Muscle</option>
-          <option value="recomposition">Recomposition</option>
-          <option value="maintain">Maintain</option>
-          <option value="athletic_performance">Athletic Performance</option>
+          <option value="lose_fat" data-i18n="goal.lose_fat">Lose fat</option>
+          <option value="build_muscle" selected data-i18n="goal.build_muscle">Build muscle</option>
+          <option value="recomposition" data-i18n="goal.recomposition">Recomposition</option>
+          <option value="maintain" data-i18n="goal.maintain">Maintain</option>
+          <option value="athletic_performance" data-i18n="goal.athletic_performance">Athletic performance</option>
         </select>
       </div>
       <div class="form-group">
-        <label>Days per Week</label>
+        <label data-i18n="program.days">Days per week</label>
         <select id="p-days">
-          <option value="3">3 days</option>
-          <option value="4" selected>4 days</option>
-          <option value="5">5 days</option>
-          <option value="6">6 days</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
         </select>
       </div>
       <div class="form-group full">
-        <label>Available Equipment</label>
-        <input type="text" id="p-equipment" value="barbell, dumbbells, pull-up bar, cable machine, bench"/>
+        <label data-i18n="program.equipment">Available equipment</label>
+        <input type="text" id="p-equipment" data-i18n-value="program.equipmentDefault"/>
       </div>
       <div class="form-group full">
-        <label>Injuries / Limitations</label>
-        <textarea id="p-injuries" placeholder="e.g. lower back pain, avoid overhead pressing"></textarea>
+        <label data-i18n="program.injuries">Injuries / limitations</label>
+        <textarea id="p-injuries" data-i18n-placeholder="program.injuriesPh"></textarea>
       </div>
     </div>
-    <div style="margin-top:16px;display:flex;align-items:center;gap:14px">
+    <div style="margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <button class="btn btn-primary" id="program-btn" onclick="runProgram()">
-        <span class="btn-text">⚡ Generate My Program</span>
+        <span class="btn-text" data-i18n="program.btn">Generate my program</span>
         <div class="spinner"></div>
       </button>
-      <span id="program-status" style="font-size:.8rem;color:var(--muted)"></span>
+      <span id="program-status" style="font-size:.82rem;color:var(--muted)"></span>
     </div>
   </div>
 
   <div id="program-result" class="result-hidden result-section">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:22px">
-        <div>
-          <div style="font-size:1.45rem;font-weight:900;margin-bottom:5px;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent" id="prog-name"></div>
-          <div style="font-size:.82rem;color:var(--muted)" id="prog-meta"></div>
-        </div>
-        <div class="stat-grid" style="margin:0;grid-template-columns:repeat(4,1fr);gap:10px" id="macro-stats"></div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:1.5rem;font-weight:800;letter-spacing:-.6px;margin-bottom:5px" id="prog-name"></div>
+        <div style="font-size:.85rem;color:var(--muted)" id="prog-meta"></div>
       </div>
-      <div class="sec-label">Macro Split</div>
+      <div id="macro-stats"></div>
+      <div class="sec-label" style="margin-top:18px" data-i18n="program.macroSplit">Macro split</div>
       <div class="macro-bar" id="macro-bar"></div>
       <div class="macro-labels">
-        <span><span class="macro-dot" style="background:var(--accent)"></span>Protein</span>
-        <span><span class="macro-dot" style="background:var(--accent2)"></span>Carbs</span>
-        <span><span class="macro-dot" style="background:#f59e0b"></span>Fat</span>
+        <span><span class="macro-dot" style="background:var(--protein)"></span><span data-i18n="program.protein">Protein</span></span>
+        <span><span class="macro-dot" style="background:var(--carbs)"></span><span data-i18n="program.carbs">Carbs</span></span>
+        <span><span class="macro-dot" style="background:var(--fat)"></span><span data-i18n="program.fat">Fat</span></span>
       </div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="dot"></span>Weekly Schedule</div>
+      <div class="card-title"><span class="dot"></span><span data-i18n="program.schedule">Weekly schedule</span></div>
       <div class="day-tabs" id="day-tabs"></div>
       <div id="day-content"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="two-col">
       <div class="card">
-        <div class="card-title"><span class="dot"></span>Foods to Prioritise</div>
+        <div class="card-title"><span class="dot"></span><span data-i18n="program.foodsGood">Foods to prioritise</span></div>
         <div class="list-block" id="foods-good"></div>
       </div>
       <div class="card">
-        <div class="card-title"><span class="dot"></span>Foods to Limit</div>
+        <div class="card-title"><span class="dot"></span><span data-i18n="program.foodsBad">Foods to limit</span></div>
         <div class="list-block" id="foods-bad"></div>
       </div>
     </div>
     <div class="card" style="margin-bottom:0">
-      <div class="card-title"><span class="dot"></span>Progression & Notes</div>
-      <p style="font-size:.875rem;line-height:1.65;margin-bottom:14px" id="prog-progression"></p>
+      <div class="card-title"><span class="dot"></span><span data-i18n="program.progression">Progression & notes</span></div>
+      <p style="font-size:.9rem;line-height:1.65;margin-bottom:14px" id="prog-progression"></p>
       <div class="list-block" id="prog-notes"></div>
     </div>
   </div>
@@ -556,19 +550,19 @@ textarea{resize:vertical;min-height:68px}
   <div class="chat-window" id="chat-window">
     <div class="empty-chat" id="chat-empty">
       <div class="big-icon">🏋️</div>
-      <p>Your AI fitness coach is ready. Ask anything about training, nutrition, or recovery.</p>
+      <p data-i18n="chat.empty">Your AI fitness coach is ready. Ask anything about training, nutrition, or recovery.</p>
       <div class="empty-starters">
-        <button class="starter-btn" onclick="sendMessage('How do I lose fat while keeping muscle?')">How do I lose fat while keeping muscle?</button>
-        <button class="starter-btn" onclick="sendMessage('What should I eat to build muscle fast?')">What should I eat to build muscle fast?</button>
-        <button class="starter-btn" onclick="sendMessage('How do I get a bigger chest?')">How do I get a bigger chest?</button>
+        <button class="starter-btn" onclick="sendMessage(this.textContent)" data-i18n="chat.starter1"></button>
+        <button class="starter-btn" onclick="sendMessage(this.textContent)" data-i18n="chat.starter2"></button>
+        <button class="starter-btn" onclick="sendMessage(this.textContent)" data-i18n="chat.starter3"></button>
       </div>
     </div>
   </div>
   <div class="follow-ups" id="follow-ups"></div>
   <div class="chat-input-row">
-    <textarea id="chat-input" placeholder="Ask your coach…" rows="1" onkeydown="chatKeydown(event)"></textarea>
+    <textarea id="chat-input" data-i18n-placeholder="chat.placeholder" rows="1" onkeydown="chatKeydown(event)"></textarea>
     <button class="chat-send" onclick="sendMessage()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </div>
 </div>
@@ -581,6 +575,10 @@ textarea{resize:vertical;min-height:68px}
 const API = '/api/v1';
 let chatHistory = [];
 let programData = null;
+
+// ── i18n ──────────────────────────────────────────────────────────────────
+applyTranslations();
+document.querySelectorAll('#p-days option').forEach(o => { o.textContent = t('program.daysOption', { n: o.value }); });
 
 // ── Tabs ──────────────────────────────────────────────────────────────────
 function switchTab(name, btn) {
@@ -633,18 +631,40 @@ function animateCount(el, end, duration = 900, suffix = '') {
   requestAnimationFrame(step);
 }
 
+// ── Progress ring (display only) ──────────────────────────────────────────
+const RING_C = 2 * Math.PI * 34;
+function ringSvg(color, valId) {
+  return `<div class="ring">
+    <svg viewBox="0 0 80 80"><circle class="track" cx="40" cy="40" r="34" fill="none" stroke-width="8"/>
+    <circle class="prog" cx="40" cy="40" r="34" fill="none" stroke="${color}" stroke-width="8"
+      stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C}"/></svg>
+    <div class="ring-val" id="${valId}"></div></div>`;
+}
+function fillRings(root) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.querySelectorAll('.ring .prog[data-pct]').forEach(c => {
+      const pct = Math.max(0, Math.min(100, +c.dataset.pct));
+      c.style.strokeDashoffset = RING_C * (1 - pct / 100);
+    });
+  }));
+}
+function setRingPct(root, valId, pct) {
+  root.querySelector('#' + valId).closest('.ring').querySelector('.prog').dataset.pct = pct;
+}
+
 // ── Analyze ───────────────────────────────────────────────────────────────
 async function runAnalysis() {
-  if (!photoInput.files[0]) { showToast('Please select a photo first.'); return; }
+  if (!photoInput.files[0]) { showToast(t('analyze.noPhoto')); return; }
   const btn = document.getElementById('analyze-btn');
   const scan = document.getElementById('scan-overlay');
   setLoading(btn, true);
-  document.getElementById('analyze-status').textContent = 'Scanning with GPT-4o Vision…';
+  document.getElementById('analyze-status').textContent = t('analyze.scanning');
   scan.style.display = 'block';
 
   const fd = new FormData();
   fd.append('photo', photoInput.files[0]);
   fd.append('context', document.getElementById('analyze-context').value);
+  fd.append('language', LANG);
 
   try {
     const res = await fetch(`${API}/analysis/upload`, { method: 'POST', body: fd });
@@ -652,10 +672,10 @@ async function runAnalysis() {
     const data = await res.json();
     scan.style.display = 'none';
     renderAnalysis(data);
-    showToast('Analysis complete!', 'success');
+    showToast(t('analyze.done'), 'success');
   } catch (e) {
     scan.style.display = 'none';
-    showToast('Error: ' + e.message);
+    showToast(t('error.prefix') + e.message);
   } finally {
     setLoading(btn, false);
     document.getElementById('analyze-status').textContent = '';
@@ -666,15 +686,17 @@ function renderAnalysis(d) {
   const result = document.getElementById('analysis-result');
   result.classList.remove('result-hidden');
 
-  const bfEl = document.createElement('span');
-  const lmEl = document.createElement('span');
-  document.getElementById('stat-grid').innerHTML = `
-    <div class="stat-box"><div class="val" id="bf-val"></div><div class="lbl">Body Fat</div></div>
-    <div class="stat-box"><div class="val" id="lm-val"></div><div class="lbl">Lean Mass</div></div>
-    <div class="stat-box"><div class="val" style="font-size:1.1rem">${d.body_fat_category}</div><div class="lbl">Category</div></div>
-    <div class="stat-box"><div class="val" style="font-size:1rem">${d.estimated_body_type}</div><div class="lbl">Body Type</div></div>
-    <div class="stat-box"><div class="val"><span class="conf-badge conf-${d.confidence}">${d.confidence}</span></div><div class="lbl">Confidence</div></div>
+  const grid = document.getElementById('stat-grid');
+  grid.innerHTML = `
+    <div class="stat-box ring-box">${ringSvg('var(--protein)', 'bf-val')}<div class="lbl">${t('analyze.bodyFat')}</div></div>
+    <div class="stat-box ring-box">${ringSvg('var(--fat)', 'lm-val')}<div class="lbl">${t('analyze.leanMass')}</div></div>
+    <div class="stat-box"><div class="val" style="font-size:1.25rem">${t('category.' + d.body_fat_category, {}, d.body_fat_category)}</div><div class="lbl">${t('analyze.category')}</div></div>
+    <div class="stat-box"><div class="val" style="font-size:1.25rem">${t('bodyType.' + d.estimated_body_type, {}, d.estimated_body_type)}</div><div class="lbl">${t('analyze.bodyType')}</div></div>
+    <div class="stat-box"><div class="val"><span class="conf-badge conf-${d.confidence}">${t('confidence.' + d.confidence, {}, d.confidence)}</span></div><div class="lbl">${t('analyze.confidence')}</div></div>
   `;
+  setRingPct(grid, 'bf-val', d.body_fat_pct);
+  setRingPct(grid, 'lm-val', d.lean_mass_pct);
+  fillRings(grid);
   animateCount(document.getElementById('bf-val'), d.body_fat_pct, 1000, '%');
   animateCount(document.getElementById('lm-val'), d.lean_mass_pct, 1000, '%');
 
@@ -684,7 +706,7 @@ function renderAnalysis(d) {
     d.recommendations.map(r => `<div class="list-item">${r}</div>`).join('');
   document.getElementById('muscle-pills').innerHTML =
     d.visible_muscle_groups.map(m => `<span class="pill pill-accent">${m}</span>`).join('');
-  document.getElementById('disclaimer-text').textContent = d.disclaimer;
+  document.getElementById('disclaimer-text').textContent = t('analyze.disclaimer');
 
   result.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -693,7 +715,7 @@ function renderAnalysis(d) {
 async function runProgram() {
   const btn = document.getElementById('program-btn');
   setLoading(btn, true);
-  document.getElementById('program-status').textContent = 'Building your program…';
+  document.getElementById('program-status').textContent = t('program.building');
 
   const equipment = document.getElementById('p-equipment').value.split(',').map(s => s.trim()).filter(Boolean);
   const bf = document.getElementById('p-bf').value;
@@ -708,6 +730,7 @@ async function runProgram() {
     fitness_level: document.getElementById('p-level').value,
     days_per_week: +document.getElementById('p-days').value,
     equipment,
+    language: LANG,
     ...(bf ? { body_fat_pct: +bf } : {}),
     ...(injuries ? { injuries_or_limits: injuries } : {}),
   };
@@ -719,9 +742,9 @@ async function runProgram() {
     if (!res.ok) { const e = await res.json(); throw new Error(e.detail || res.statusText); }
     programData = await res.json();
     renderProgram(programData);
-    showToast('Program ready!', 'success');
+    showToast(t('program.ready'), 'success');
   } catch (e) {
-    showToast('Error: ' + e.message);
+    showToast(t('error.prefix') + e.message);
   } finally {
     setLoading(btn, false);
     document.getElementById('program-status').textContent = '';
@@ -733,7 +756,8 @@ function renderProgram(d) {
   result.classList.remove('result-hidden');
 
   document.getElementById('prog-name').textContent = d.program_name;
-  document.getElementById('prog-meta').textContent = `${d.goal} · ${d.duration_weeks} weeks · ${d.workout_days.length} training days/week`;
+  document.getElementById('prog-meta').textContent =
+    t('program.meta', { goal: d.goal, weeks: d.duration_weeks, days: d.workout_days.length });
 
   const n = d.nutrition;
   const total = n.protein_g * 4 + n.carbs_g * 4 + n.fat_g * 9;
@@ -741,12 +765,25 @@ function renderProgram(d) {
   const cPct = (n.carbs_g * 4 / total * 100).toFixed(1);
   const fPct = (100 - +pPct - +cPct).toFixed(1);
 
-  document.getElementById('macro-stats').innerHTML = `
-    <div class="stat-box"><div class="val" id="cal-val" style="font-size:1.4rem"></div><div class="lbl">Calories</div></div>
-    <div class="stat-box"><div class="val" id="pro-val" style="font-size:1.4rem"></div><div class="lbl">Protein</div></div>
-    <div class="stat-box"><div class="val" id="carb-val" style="font-size:1.4rem"></div><div class="lbl">Carbs</div></div>
-    <div class="stat-box"><div class="val" id="fat-val" style="font-size:1.4rem"></div><div class="lbl">Fat</div></div>
+  const stats = document.getElementById('macro-stats');
+  stats.innerHTML = `
+    <div class="hero-cal">
+      <div><div class="val" id="cal-val"></div><div class="lbl">${t('program.calories')}</div></div>
+      <div class="ring"><svg viewBox="0 0 80 80"><circle class="track" cx="40" cy="40" r="34" fill="none" stroke-width="8"/>
+        <circle class="prog" cx="40" cy="40" r="34" fill="none" stroke="var(--ink)" stroke-width="8"
+          stroke-dasharray="${RING_C}" stroke-dashoffset="${RING_C}" data-pct="100"/></svg>
+        <div class="ring-val">🔥</div></div>
+    </div>
+    <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin:0">
+      <div class="stat-box ring-box">${ringSvg('var(--protein)', 'pro-val')}<div class="lbl">${t('program.protein')}</div></div>
+      <div class="stat-box ring-box">${ringSvg('var(--carbs)', 'carb-val')}<div class="lbl">${t('program.carbs')}</div></div>
+      <div class="stat-box ring-box">${ringSvg('var(--fat)', 'fat-val')}<div class="lbl">${t('program.fat')}</div></div>
+    </div>
   `;
+  setRingPct(stats, 'pro-val', pPct);
+  setRingPct(stats, 'carb-val', cPct);
+  setRingPct(stats, 'fat-val', fPct);
+  fillRings(stats);
   animateCount(document.getElementById('cal-val'), n.daily_calories, 900);
   animateCount(document.getElementById('pro-val'), n.protein_g, 900, 'g');
   animateCount(document.getElementById('carb-val'), n.carbs_g, 900, 'g');
@@ -761,8 +798,8 @@ function renderProgram(d) {
   const tabs = document.getElementById('day-tabs');
   tabs.innerHTML = d.workout_days.map((day, i) =>
     `<button class="day-btn ${i===0?'active':''}" onclick="showDay(${i},this)">${day.day_label.split('–')[0].trim()}</button>`
-  ).join('') + `<button class="day-btn" onclick="showDay('rest',this)">🛌 Rest</button>`;
-  showDay(0);
+  ).join('') + `<button class="day-btn" onclick="showDay('rest',this)">🛌 ${t('program.rest')}</button>`;
+  showDay(0, tabs.querySelector('.day-btn'));
 
   document.getElementById('foods-good').innerHTML = n.foods_to_prioritize.map(f => `<div class="list-item">${f}</div>`).join('');
   document.getElementById('foods-bad').innerHTML = n.foods_to_limit.map(f => `<div class="list-item">${f}</div>`).join('');
@@ -777,19 +814,19 @@ function showDay(idx, btn) {
   if (btn) btn.classList.add('active');
   const content = document.getElementById('day-content');
   if (idx === 'rest') {
-    content.innerHTML = `<div style="padding:10px 0"><div class="sec-label" style="margin-bottom:10px">Active Recovery Ideas</div>
+    content.innerHTML = `<div style="padding:10px 0"><div class="sec-label" style="margin-bottom:10px">${t('program.restIdeas')}</div>
       <div class="list-block">${programData.rest_day_activities.map(a=>`<div class="list-item">${a}</div>`).join('')}</div></div>`;
     return;
   }
   const day = programData.workout_days[idx];
   content.innerHTML = `
     <div style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span style="font-size:.8rem;color:var(--muted)">Focus:</span>
+      <span style="font-size:.82rem;color:var(--muted)">${t('program.focus')}</span>
       ${day.muscle_focus.map(m=>`<span class="pill pill-green">${m}</span>`).join('')}
       <span class="pill pill-accent" style="margin-left:auto">⏱ ~${day.estimated_duration_min} min</span>
     </div>
     <table class="exercise-table">
-      <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Rest</th></tr></thead>
+      <thead><tr><th>${t('program.exercise')}</th><th>${t('program.sets')}</th><th>${t('program.reps')}</th><th>${t('program.restCol')}</th></tr></thead>
       <tbody>${day.exercises.map(ex=>`
         <tr>
           <td><div class="ex-name">${ex.name}</div>${ex.notes?`<div class="ex-note">${ex.notes}</div>`:''}</td>
@@ -820,7 +857,7 @@ async function sendMessage(text) {
   try {
     const res = await fetch(`${API}/chat`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: chatHistory, ...(context ? { user_context: context } : {}) }),
+      body: JSON.stringify({ messages: chatHistory, language: LANG, ...(context ? { user_context: context } : {}) }),
     });
     if (!res.ok) { const e = await res.json(); throw new Error(e.detail || res.statusText); }
     const data = await res.json();
@@ -834,8 +871,8 @@ async function sendMessage(text) {
       ).join('');
     }
   } catch (e) {
-    typingEl.querySelector('.msg-bubble').textContent = 'Error: ' + e.message;
-    showToast('Chat error: ' + e.message);
+    typingEl.querySelector('.msg-bubble').textContent = t('error.prefix') + e.message;
+    showToast(t('chat.error') + e.message);
   }
 }
 
@@ -844,7 +881,7 @@ function appendMsg(role, text) {
   const div = document.createElement('div');
   div.className = `msg ${role}`;
   div.innerHTML = `
-    <div class="msg-avatar">${role === 'assistant' ? 'AI' : 'U'}</div>
+    <div class="msg-avatar">${role === 'assistant' ? 'AI' : t('chat.userAvatar')}</div>
     <div class="msg-bubble">${text}</div>`;
   win.appendChild(div);
   win.scrollTop = win.scrollHeight;

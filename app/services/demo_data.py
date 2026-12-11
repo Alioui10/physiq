@@ -6,6 +6,7 @@ without calling OpenAI.
 import asyncio
 import re
 from app.models.requests import ProgramRequest, FitnessGoal, Sex
+from app.services.demo_data_fr import translate_fr
 
 
 # ── Context parser ─────────────────────────────────────────────────────────────
@@ -430,8 +431,11 @@ _CHAT_BANK = {
 
 # ── Public async API ───────────────────────────────────────────────────────────
 
-async def fake_analysis(context: str = "") -> dict:
-    await asyncio.sleep(2.2)
+def _localize(result: dict, language: str) -> dict:
+    return translate_fr(result) if language == "fr" else result
+
+
+def _analysis_result(context: str) -> dict:
     parsed = _parse_context(context)
     if parsed and parsed['weight'] and parsed['height']:
         bf = _estimate_bf(parsed['weight'], parsed['height'], parsed['age'], parsed['is_female'])
@@ -442,18 +446,29 @@ async def fake_analysis(context: str = "") -> dict:
     return _build_analysis(11.5, "Athletic", "Mesomorph", False)
 
 
-async def fake_program(req: ProgramRequest) -> dict:
-    await asyncio.sleep(2.6)
-    return build_program(req)
-
-
-async def fake_chat(last_message: str) -> dict:
-    await asyncio.sleep(1.5)
+def _chat_result(last_message: str) -> dict:
     kw = last_message.lower()
     if any(w in kw for w in ["chest", "bench", "pec", "poitrine"]):
         return _CHAT_BANK["chest"]
-    if any(w in kw for w in ["protein", "eat", "meal", "diet", "nutrition", "food", "manger"]):
+    if any(w in kw for w in ["protein", "eat", "meal", "diet", "nutrition", "food",
+                             "manger", "protéine", "repas", "alimentation"]):
         return _CHAT_BANK["protein"]
-    if any(w in kw for w in ["fat", "lose", "cut", "weight", "slim", "maigrir", "poids"]):
+    if any(w in kw for w in ["fat", "lose", "cut", "weight", "slim",
+                             "maigrir", "poids", "gras", "perdre", "sèche"]):
         return _CHAT_BANK["fat_loss"]
     return _CHAT_BANK["default"]
+
+
+async def fake_analysis(context: str = "", language: str = "en") -> dict:
+    await asyncio.sleep(2.2)
+    return _localize(_analysis_result(context), language)
+
+
+async def fake_program(req: ProgramRequest) -> dict:
+    await asyncio.sleep(2.6)
+    return _localize(build_program(req), req.language)
+
+
+async def fake_chat(last_message: str, language: str = "en") -> dict:
+    await asyncio.sleep(1.5)
+    return _localize(_chat_result(last_message), language)
