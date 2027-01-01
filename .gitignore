@@ -11,3 +11,6 @@ venv/
 .env
 __pycache__/
 *.pyc
+physiq.db
+evaluation/
+*.csv

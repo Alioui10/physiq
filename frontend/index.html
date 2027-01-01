@@ -357,6 +357,20 @@ textarea{resize:vertical;min-height:72px}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.success::before{content:'✓';color:#6fe3a2}
 
+/* ── Free trial ── */
+.hint{font-size:.78rem;color:var(--muted);line-height:1.5}
+.range{font-size:.78rem;color:var(--muted);margin-top:4px;font-weight:600}
+dialog{border:none;border-radius:var(--r);padding:26px;margin:auto;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(17,17,20,.5)}
+dialog form{display:flex;flex-direction:column;gap:14px}
+dialog h2{font-size:1.35rem;letter-spacing:-.5px}
+dialog input[type=email]{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font:inherit;font-size:16px;color:var(--text)}
+dialog .btn{justify-content:center;width:100%}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--text);font-weight:500;line-height:1.45;cursor:pointer}
+.check input{width:18px;height:18px;flex:none;accent-color:var(--ink)}
+.form-error{color:var(--danger);font-size:.82rem;font-weight:600}
+.form-error:empty{display:none}
+
 /* ── Section label ── */
 .sec-label{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:10px}
 
@@ -378,7 +392,7 @@ textarea{resize:vertical;min-height:72px}
 <header>
   <div class="logo"><div class="logo-mark">P</div>Physiq<span>AI</span></div>
   <div class="header-right">
-    <span class="ai-badge" data-i18n="header.badge">GPT-4o Vision</span>
+    <span class="ai-badge" data-i18n="header.badge">AI Vision</span>
     <div class="lang-switch" role="group" aria-label="Langue / Language">
       <button type="button" data-lang="fr" onclick="setLang('fr')">FR</button>
       <button type="button" data-lang="en" onclick="setLang('en')">EN</button>
@@ -418,10 +432,32 @@ textarea{resize:vertical;min-height:72px}
         <p style="margin-top:6px;font-size:.78rem" data-i18n="analyze.uploadFormats">JPEG · PNG · WebP — max 10 MB</p>
       </div>
     </div>
-    <div style="margin-top:16px">
+    <p class="hint" style="margin-top:12px" data-i18n="analyze.photoHint"></p>
+    <div class="form-grid" style="margin-top:16px">
       <div class="form-group">
-        <label data-i18n="analyze.context">Context (optional)</label>
-        <input type="text" id="analyze-context" data-i18n-placeholder="analyze.contextPh"/>
+        <label for="a-sex" data-i18n="program.sex">Sex</label>
+        <select id="a-sex">
+          <option value="" data-i18n="analyze.choose"></option>
+          <option value="male" data-i18n="program.male">Male</option>
+          <option value="female" data-i18n="program.female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="a-age" data-i18n="program.age">Age</label>
+        <input type="number" id="a-age" inputmode="numeric" min="18" max="100" placeholder="25"/>
+      </div>
+      <div class="form-group">
+        <label for="a-height" data-i18n="program.height">Height (cm)</label>
+        <input type="number" id="a-height" inputmode="decimal" min="120" max="230" placeholder="175"/>
+      </div>
+      <div class="form-group">
+        <label for="a-weight" data-i18n="program.weight">Weight (kg)</label>
+        <input type="number" id="a-weight" inputmode="decimal" min="35" max="300" step="0.1" placeholder="75"/>
+      </div>
+      <div class="form-group full">
+        <label for="a-waist" data-i18n="analyze.waist"></label>
+        <input type="number" id="a-waist" inputmode="decimal" min="45" max="220" step="0.5" data-i18n-placeholder="analyze.waistPh"/>
+        <p class="hint" data-i18n="analyze.waistHint"></p>
       </div>
     </div>
     <div style="margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
@@ -584,6 +620,25 @@ textarea{resize:vertical;min-height:72px}
 
 </main>
 
+<!-- ══════════════ FREE TRIAL ══════════════ -->
+<dialog id="trial-dialog" aria-labelledby="trial-title">
+  <form id="trial-form" novalidate>
+    <h2 id="trial-title" data-i18n="trial.title"></h2>
+    <p class="hint" data-i18n="trial.subtitle"></p>
+    <div class="form-group">
+      <label for="trial-email" data-i18n="trial.email"></label>
+      <input type="email" id="trial-email" autocomplete="email" inputmode="email" data-i18n-placeholder="trial.emailPh"/>
+    </div>
+    <label class="check"><input type="checkbox" id="trial-adult"/><span data-i18n="trial.adult"></span></label>
+    <label class="check"><input type="checkbox" id="trial-news"/><span data-i18n="trial.news"></span></label>
+    <p class="form-error" id="trial-error" role="alert"></p>
+    <button class="btn btn-primary" id="trial-btn" type="submit">
+      <span class="btn-text" data-i18n="trial.btn"></span><div class="spinner"></div>
+    </button>
+    <p class="hint"><span data-i18n="trial.privacy"></span> <a href="/confidentialite" target="_blank" rel="noopener" data-i18n="trial.privacyLink"></a></p>
+  </form>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -672,9 +727,79 @@ function setRingPct(root, valId, pct) {
   root.querySelector('#' + valId).closest('.ring').querySelector('.prog').dataset.pct = pct;
 }
 
+// ── Free trial ────────────────────────────────────────────────────────────
+const trialDialog = document.getElementById('trial-dialog');
+let remaining = null;   // uses left per feature, null = no e-mail given yet
+let afterTrial = null;  // action to resume once the e-mail is given
+
+fetch(`${API}/access/me`).then(r => r.json()).then(d => {
+  remaining = d.remaining;
+  if (!remaining) openTrial(null);  // the e-mail comes first, before anything else
+}).catch(() => {});
+// Esc does not skip it (browsers let a second Esc close a dialog, whatever the page says)
+trialDialog.addEventListener('close', () => { if (!remaining) trialDialog.showModal(); });
+
+function openTrial(action) {
+  afterTrial = action;
+  document.getElementById('trial-error').textContent = '';
+  if (!trialDialog.open) trialDialog.showModal();
+}
+
+document.getElementById('trial-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const error = document.getElementById('trial-error');
+  const btn = document.getElementById('trial-btn');
+  const emailInput = document.getElementById('trial-email');
+  error.textContent = '';
+  if (!emailInput.value.trim() || !emailInput.checkValidity()) { error.textContent = t('code.email_invalid'); return; }
+  if (!document.getElementById('trial-adult').checked) { error.textContent = t('code.adult_required'); return; }
+  setLoading(btn, true);
+  try {
+    const res = await fetch(`${API}/access/start`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: emailInput.value, is_adult: true, language: LANG,
+        marketing_consent: document.getElementById('trial-news').checked,
+      }),
+    });
+    if (!res.ok) { error.textContent = await errorText(res); return; }
+    remaining = (await res.json()).remaining;
+    trialDialog.close();
+    afterTrial?.();
+  } catch {
+    error.textContent = t('code.network');
+  } finally {
+    setLoading(btn, false);
+  }
+});
+
+/** Readable message for a failed request: known codes are translated. */
+async function errorText(res) {
+  const body = await res.json().catch(() => ({}));
+  if (Array.isArray(body.detail)) return t('code.invalid_fields');
+  return t('code.' + body.detail, {}, body.detail || res.statusText);
+}
+
+/** POST that asks for the e-mail first when needed, then retries. Returns null when it was asked. */
+async function trialFetch(url, options, retry) {
+  const res = await fetch(url, options);
+  if (res.status === 401) { openTrial(retry); return null; }
+  return res;
+}
+
+function escapeHtml(text) {
+  const el = document.createElement('div');
+  el.textContent = text;
+  return el.innerHTML;
+}
+
 // ── Analyze ───────────────────────────────────────────────────────────────
 async function runAnalysis() {
   if (!photoInput.files[0]) { showToast(t('analyze.noPhoto')); return; }
+  const fields = ['sex', 'age', 'height', 'weight', 'waist'].map(n => document.getElementById('a-' + n));
+  const wrong = fields.find(f => !f.checkValidity() || (!f.value && f.id !== 'a-waist'));
+  if (wrong) { showToast(t(wrong.id === 'a-age' && wrong.value && +wrong.value < 18 ? 'code.adult_required' : 'code.invalid_fields')); wrong.focus(); return; }
+  if (!remaining) { openTrial(runAnalysis); return; }
   const btn = document.getElementById('analyze-btn');
   const scan = document.getElementById('scan-overlay');
   setLoading(btn, true);
@@ -683,23 +808,35 @@ async function runAnalysis() {
 
   const fd = new FormData();
   fd.append('photo', photoInput.files[0]);
-  fd.append('context', document.getElementById('analyze-context').value);
+  const [sex, age, height, weight, waist] = fields.map(f => f.value);
+  fd.append('sex', sex);
+  fd.append('age', age);
+  fd.append('height_cm', height);
+  fd.append('weight_kg', weight);
+  if (waist) fd.append('waist_cm', waist);
   fd.append('language', LANG);
 
   try {
-    const res = await fetch(`${API}/analysis/upload`, { method: 'POST', body: fd });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.detail || res.statusText); }
+    const res = await trialFetch(`${API}/analysis/upload`, { method: 'POST', body: fd }, runAnalysis);
+    if (!res) { scan.style.display = 'none'; return; }
+    if (!res.ok) throw new Error(await errorText(res));
     const data = await res.json();
     scan.style.display = 'none';
+    prefillProgram({ sex, age, height, weight, bf: Math.round(data.body_fat_pct) });
     renderAnalysis(data);
     showToast(t('analyze.done'), 'success');
   } catch (e) {
     scan.style.display = 'none';
-    showToast(t('error.prefix') + e.message);
+    showToast(e.message);
   } finally {
     setLoading(btn, false);
     document.getElementById('analyze-status').textContent = '';
   }
+}
+
+/** Reuse the analysis in the Program tab. */
+function prefillProgram(values) {
+  Object.entries(values).forEach(([name, value]) => { document.getElementById('p-' + name).value = value; });
 }
 
 function renderAnalysis(d) {
@@ -708,7 +845,7 @@ function renderAnalysis(d) {
 
   const grid = document.getElementById('stat-grid');
   grid.innerHTML = `
-    <div class="stat-box ring-box">${ringSvg('var(--protein)', 'bf-val')}<div class="lbl">${t('analyze.bodyFat')}</div></div>
+    <div class="stat-box ring-box">${ringSvg('var(--protein)', 'bf-val')}<div class="lbl">${t('analyze.bodyFat')}</div>${d.body_fat_low != null ? `<div class="range">${t('analyze.range', { low: d.body_fat_low, high: d.body_fat_high })}</div>` : ''}</div>
     <div class="stat-box ring-box">${ringSvg('var(--fat)', 'lm-val')}<div class="lbl">${t('analyze.leanMass')}</div></div>
     <div class="stat-box"><div class="val" style="font-size:1.25rem">${t('category.' + d.body_fat_category, {}, d.body_fat_category)}</div><div class="lbl">${t('analyze.category')}</div></div>
     <div class="stat-box"><div class="val" style="font-size:1.25rem">${t('bodyType.' + d.estimated_body_type, {}, d.estimated_body_type)}</div><div class="lbl">${t('analyze.bodyType')}</div></div>
@@ -721,11 +858,11 @@ function renderAnalysis(d) {
   animateCount(document.getElementById('lm-val'), d.lean_mass_pct, 1000, '%');
 
   document.getElementById('observations-list').innerHTML =
-    d.key_observations.map(o => `<div class="list-item">${o}</div>`).join('');
+    d.key_observations.map(o => `<div class="list-item">${escapeHtml(o)}</div>`).join('');
   document.getElementById('recommendations-list').innerHTML =
-    d.recommendations.map(r => `<div class="list-item">${r}</div>`).join('');
+    d.recommendations.map(r => `<div class="list-item">${escapeHtml(r)}</div>`).join('');
   document.getElementById('muscle-pills').innerHTML =
-    d.visible_muscle_groups.map(m => `<span class="pill pill-accent">${m}</span>`).join('');
+    d.visible_muscle_groups.map(m => `<span class="pill pill-accent">${escapeHtml(m)}</span>`).join('');
   document.getElementById('disclaimer-text').textContent = t('analyze.disclaimer');
 
   result.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -756,10 +893,11 @@ async function runProgram() {
   };
 
   try {
-    const res = await fetch(`${API}/program/generate`, {
+    const res = await trialFetch(`${API}/program/generate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.detail || res.statusText); }
+    }, runProgram);
+    if (!res) return;
+    if (!res.ok) throw new Error(await errorText(res));
     programData = await res.json();
     renderProgram(programData);
     showToast(t('program.ready'), 'success');
@@ -861,6 +999,7 @@ async function sendMessage(text) {
   const input = document.getElementById('chat-input');
   const msg = text || input.value.trim();
   if (!msg) return;
+  if (!remaining) { openTrial(() => sendMessage(msg)); return; }
 
   const empty = document.getElementById('chat-empty');
   if (empty) empty.remove();
@@ -879,7 +1018,7 @@ async function sendMessage(text) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: chatHistory, language: LANG, ...(context ? { user_context: context } : {}) }),
     });
-    if (!res.ok) { const e = await res.json(); throw new Error(e.detail || res.statusText); }
+    if (!res.ok) throw new Error(await errorText(res));
     const data = await res.json();
     chatHistory.push({ role: 'assistant', content: data.reply });
     typingEl.querySelector('.msg-bubble').innerHTML = `<span style="white-space:pre-line">${data.reply}</span>`;
