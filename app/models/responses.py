@@ -5,6 +5,8 @@ from typing import Optional
 
 class BodyAnalysisResult(BaseModel):
     body_fat_pct: float = Field(..., description="Estimated body fat percentage")
+    body_fat_low: Optional[float] = Field(None, description="Low end of the likely range")
+    body_fat_high: Optional[float] = Field(None, description="High end of the likely range")
     body_fat_category: str = Field(..., description="e.g. 'Athletic', 'Fitness', 'Acceptable', 'Obese'")
     lean_mass_pct: float
     estimated_body_type: str = Field(..., description="Ectomorph / Mesomorph / Endomorph")

@@ -6,7 +6,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from openai import AuthenticationError, RateLimitError, BadRequestError
 from app.config import get_settings
-from app.routers import analysis, program, chat
+from app.services.access_store import get_engine
+from app.routers import access, analysis, program, chat
 
 FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
 
@@ -15,6 +16,7 @@ FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
 async def lifespan(app: FastAPI):
     # Validate config on startup — fail fast before accepting traffic
     get_settings()
+    get_engine()
     yield
 
 
@@ -30,7 +32,7 @@ settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -57,6 +59,7 @@ async def openai_bad_request(_: Request, exc: BadRequestError):
 
 API_PREFIX = "/api/v1"
 
+app.include_router(access.router, prefix=API_PREFIX)
 app.include_router(analysis.router, prefix=API_PREFIX)
 app.include_router(program.router, prefix=API_PREFIX)
 app.include_router(chat.router, prefix=API_PREFIX)
@@ -74,3 +77,8 @@ app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 @app.get("/", include_in_schema=False)
 async def serve_ui():
     return FileResponse(FRONTEND_DIR / "index.html")
+
+
+@app.get("/confidentialite", include_in_schema=False)
+async def serve_privacy():
+    return FileResponse(FRONTEND_DIR / "confidentialite.html")

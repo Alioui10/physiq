@@ -1,11 +1,11 @@
 import base64
 import io
-from PIL import Image
+from PIL import Image, ImageOps
 from fastapi import HTTPException, UploadFile
 
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_DIMENSION = 2048  # GPT-4o vision optimal size
+MAX_DIMENSION = 1536  # enough detail for the vision models
 
 
 async def validate_and_encode_image(file: UploadFile, max_bytes: int) -> tuple[str, str]:
@@ -29,6 +29,9 @@ async def validate_and_encode_image(file: UploadFile, max_bytes: int) -> tuple[s
         img = Image.open(io.BytesIO(raw))  # re-open after verify
     except Exception:
         raise HTTPException(status_code=422, detail="Could not decode image file.")
+
+    # Phones store portrait photos sideways plus a rotation tag: apply it, or the model sees a lying body
+    img = ImageOps.exif_transpose(img)
 
     # Resize to max dimension while preserving aspect ratio
     img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.LANCZOS)

@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Depends
+from typing import Optional
+from fastapi import APIRouter, Cookie, Depends
 from openai import AsyncOpenAI
 from app.config import get_settings
+from app.routers.access import spend
 from app.services.openai_client import get_openai_client
 from app.services.chat_service import chat_with_coach
 from app.services.demo_data import fake_chat
@@ -14,9 +16,11 @@ router = APIRouter(prefix="/chat", tags=["Coach Chat"])
 async def coach_chat(
     req: ChatRequest,
     client: AsyncOpenAI = Depends(get_openai_client),
+    physiq_session: Optional[str] = Cookie(default=None),
 ) -> ChatResponse:
     settings = get_settings()
-    if settings.demo_mode:
-        last = req.messages[-1].content
-        return ChatResponse(**(await fake_chat(last, req.language)))
-    return await chat_with_coach(client, req)
+    async with spend(physiq_session, "chats"):
+        if settings.demo_mode:
+            last = req.messages[-1].content
+            return ChatResponse(**(await fake_chat(last, req.language)))
+        return await chat_with_coach(client, req)
