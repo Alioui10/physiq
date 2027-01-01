@@ -368,7 +368,6 @@ dialog input[type=email]{width:100%;padding:13px 15px;border:1px solid var(--bor
 dialog .btn{justify-content:center;width:100%}
 .check{display:flex;gap:10px;align-items:flex-start;color:var(--text);font-weight:500;line-height:1.45;cursor:pointer}
 .check input{width:18px;height:18px;flex:none;accent-color:var(--ink)}
-.link-btn{background:none;border:none;font:inherit;font-size:.85rem;color:var(--muted);padding:6px;cursor:pointer}
 .form-error{color:var(--danger);font-size:.82rem;font-weight:600}
 .form-error:empty{display:none}
 
@@ -636,7 +635,6 @@ dialog .btn{justify-content:center;width:100%}
     <button class="btn btn-primary" id="trial-btn" type="submit">
       <span class="btn-text" data-i18n="trial.btn"></span><div class="spinner"></div>
     </button>
-    <button class="link-btn" type="button" onclick="trialDialog.close()" data-i18n="trial.later"></button>
     <p class="hint"><span data-i18n="trial.privacy"></span> <a href="/confidentialite" target="_blank" rel="noopener" data-i18n="trial.privacyLink"></a></p>
   </form>
 </dialog>
@@ -734,12 +732,17 @@ const trialDialog = document.getElementById('trial-dialog');
 let remaining = null;   // uses left per feature, null = no e-mail given yet
 let afterTrial = null;  // action to resume once the e-mail is given
 
-fetch(`${API}/access/me`).then(r => r.json()).then(d => { remaining = d.remaining; }).catch(() => {});
+fetch(`${API}/access/me`).then(r => r.json()).then(d => {
+  remaining = d.remaining;
+  if (!remaining) openTrial(null);  // the e-mail comes first, before anything else
+}).catch(() => {});
+// Esc does not skip it (browsers let a second Esc close a dialog, whatever the page says)
+trialDialog.addEventListener('close', () => { if (!remaining) trialDialog.showModal(); });
 
 function openTrial(action) {
   afterTrial = action;
   document.getElementById('trial-error').textContent = '';
-  trialDialog.showModal();
+  if (!trialDialog.open) trialDialog.showModal();
 }
 
 document.getElementById('trial-form').addEventListener('submit', async e => {
